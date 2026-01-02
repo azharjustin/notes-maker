@@ -17,9 +17,21 @@ function Note(props) {
    const [isEditOpen, setIsEditOpen] = useState(false);
    const [editedTitle, setEditedTitle] = useState(props.title);
    const [editedContent, setEditedContent] = useState(props.content);
+   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+   const [dialogTitle, setDialogTitle] = useState("");
+   const [dialogContentText, setDialogContentText] = useState("");
 
-   function handleClick() {
+   function handleDeleteClick() {
+      setIsDeleteConfirmOpen(true);
+      setDialogTitle("Delete Note");
+      setDialogContentText("Are you sure you want to delete this note?");
+      // props.onDelete(props.id);
+   }
+
+   function handleDeleteConfirm() {
       props.onDelete(props.id);
+      setIsDeleteConfirmOpen(false);
+
    }
 
    function handlePinClick() {
@@ -27,6 +39,8 @@ function Note(props) {
    }
 
    function handleEditClick() {
+      setDialogTitle("Edit Note");
+      setDialogContentText("Edit the title and content of your note.");
       setIsEditOpen(true);
    }
 
@@ -39,6 +53,7 @@ function Note(props) {
       setEditedTitle(props.title);
       setEditedContent(props.content);
       setIsEditOpen(false);
+      setIsDeleteConfirmOpen(false);
    }
 
    const pinTitle = props.isPinned ? 'Unpin' : 'Pin';
@@ -53,7 +68,7 @@ function Note(props) {
             </IconButton>
          </Tooltip>
          <Tooltip title="Delete">
-            <IconButton aria-label="delete" color='error' onClick={(e) => { e.stopPropagation(); handleClick(); }}>
+            <IconButton aria-label="delete" color='error' onClick={(e) => { e.stopPropagation(); handleDeleteClick(); }}>
                <DeleteIcon />
             </IconButton>
          </Tooltip>
@@ -62,35 +77,39 @@ function Note(props) {
                <EditIcon />
             </IconButton>
          </Tooltip>
-         <Dialog open={isEditOpen} onClose={handleEditCancel}>
-            <DialogTitle>Edit Note</DialogTitle>
+         <Dialog open={isEditOpen|isDeleteConfirmOpen} onClose={handleEditCancel}>
+            <DialogTitle>{dialogTitle}</DialogTitle>
             <DialogContent>
                <DialogContentText>
-                  Edit the title and content of your note.
+                 {dialogContentText}
                </DialogContentText>
-               <TextField
-                  autoFocus
-                  margin="dense"
-                  label="Title"
-                  fullWidth
-                  value={editedTitle}
-                  onChange={(e) => setEditedTitle(e.target.value)}
-               />
-               <TextField
-                  margin="dense"
-                  label="Content"
-                  fullWidth
-                  multiline
-                  value={editedContent}
-                  onChange={(e) => setEditedContent(e.target.value)}
-               />
+               {isEditOpen && (               
+                  <>
+                     <TextField
+                        autoFocus
+                        margin="dense"
+                        label="Title"
+                        fullWidth
+                        value={editedTitle}
+                        onChange={(e) => setEditedTitle(e.target.value)}
+                     />
+                     <TextField
+                        margin="dense"
+                        label="Content"
+                        fullWidth
+                        multiline
+                        value={editedContent}
+                        onChange={(e) => setEditedContent(e.target.value)}
+                     />
+                  </>
+               )}
             </DialogContent>
             <DialogActions>
                <Button onClick={handleEditCancel} color="primary">
                   Cancel
                </Button>
-               <Button onClick={handleEditSave} color="primary">
-                  Save
+               <Button onClick={isEditOpen?handleEditSave:handleDeleteConfirm} color="primary">
+                  {isEditOpen?'Save':'Yes'}
                </Button>
             </DialogActions>
             </Dialog>

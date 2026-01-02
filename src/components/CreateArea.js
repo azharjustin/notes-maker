@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import { Input as BaseInput } from '@mui/base/Input';
 import { styled } from '@mui/system';
+import './createArea.css';
 
 
 const Input = React.forwardRef(function CustomInput(props, ref) {
@@ -106,6 +107,9 @@ function CreateArea(props) {
          <form>
             <TextField
                required
+               // className='textAreaSmall'
+               size='small'
+               fullWidth
                id="outlined-basic"
                label="Title"
                variant="outlined"
